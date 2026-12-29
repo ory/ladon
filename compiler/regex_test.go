@@ -21,9 +21,10 @@
 package compiler
 
 import (
+	"runtime"
 	"testing"
 
-	"github.com/dlclark/regexp2"
+	"github.com/dlclark/regexp2/v2"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -72,4 +73,21 @@ func TestRegexCompiler(t *testing.T) {
 		assert.Equal(t, !c.failMatch, ok, "Case %d", k)
 
 	}
+}
+
+// See CVE-2026-77299. The repetition count is low enough that an engine without a
+// stack limit finishes the match with well below 100 MiB instead of exhausting memory.
+func TestRegexBacktrackingStackIsBounded(t *testing.T) {
+	reg, err := CompileRegex(`urn:foo<(?:\b){1000000}>`, '<', '>')
+	if !assert.NoError(t, err) {
+		return
+	}
+
+	var before, after runtime.MemStats
+	runtime.ReadMemStats(&before)
+	_, err = reg.MatchString("urn:foo")
+	runtime.ReadMemStats(&after)
+
+	assert.EqualError(t, err, "regexp2: maximum backtracking stack size exceeded")
+	assert.True(t, after.TotalAlloc-before.TotalAlloc < 16<<20, "match allocated %d bytes", after.TotalAlloc-before.TotalAlloc)
 }

@@ -66,7 +66,7 @@ Please refer to [ory-am/dockertest](https://github.com/ory-am/dockertest) for mo
 
 ## Installation
 
-This library works with Go 1.11+.
+This library works with Go 1.25+.
 
 ```
 export GO111MODULE=on
