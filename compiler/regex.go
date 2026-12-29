@@ -70,7 +70,7 @@ import (
 	"regexp"
 	"time"
 
-	"github.com/dlclark/regexp2"
+	"github.com/dlclark/regexp2/v2"
 )
 
 const regexp2MatchTimeout = time.Millisecond * 250
@@ -110,6 +110,8 @@ func delimiterIndices(s string, delimiterStart, delimiterEnd byte) ([]int, error
 //  reg, err := compiler.CompileRegex("foo:bar.baz:<[0-9]{2,10}>", '<', '>')
 //  // if err != nil ...
 //  reg.MatchString("foo:bar.baz:123")
+//
+// Matching returns regexp2.ErrBacktrackingStackLimit if it needs more than regexp2's default backtracking stack size.
 func CompileRegex(tpl string, delimiterStart, delimiterEnd byte) (*regexp2.Regexp, error) {
 	// Check if it is well-formed.
 	idxs, errBraces := delimiterIndices(tpl, delimiterStart, delimiterEnd)

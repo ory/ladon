@@ -23,7 +23,7 @@ package ladon
 import (
 	"strings"
 
-	"github.com/dlclark/regexp2"
+	"github.com/dlclark/regexp2/v2"
 	"github.com/hashicorp/golang-lru"
 	"github.com/pkg/errors"
 
@@ -80,8 +80,8 @@ func (m *RegexpMatcher) Matches(p Policy, haystack []string, needle string) (boo
 		if reg = m.get(h); reg != nil {
 			if matched, err := reg.MatchString(needle); err != nil {
 				// according to regexp2 documentation: https://github.com/dlclark/regexp2#usage
-				// The only error that the *Match* methods should return is a Timeout if you set the
-				// re.MatchTimeout field. Any other error is a bug in the regexp2 package.
+				// the *Match* methods return an error if the match exceeds re.MatchTimeout or the
+				// backtracking stack limit. Any other error is a bug in the regexp2 package.
 				return false, errors.WithStack(err)
 			} else if matched {
 				return true, nil
@@ -97,8 +97,8 @@ func (m *RegexpMatcher) Matches(p Policy, haystack []string, needle string) (boo
 		m.set(h, reg)
 		if matched, err := reg.MatchString(needle); err != nil {
 			// according to regexp2 documentation: https://github.com/dlclark/regexp2#usage
-			// The only error that the *Match* methods should return is a Timeout if you set the
-			// re.MatchTimeout field. Any other error is a bug in the regexp2 package.
+			// the *Match* methods return an error if the match exceeds re.MatchTimeout or the
+			// backtracking stack limit. Any other error is a bug in the regexp2 package.
 			return false, errors.WithStack(err)
 		} else if matched {
 			return true, nil
